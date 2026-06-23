@@ -14,7 +14,20 @@ const DISCORD_WEBHOOK_URL = "YOUR_DISCORD_WEBHOOK_URL_HERE";
 
 function doPost(e) {
   try {
-    const data = JSON.parse(e.postData.contents);
+    if (!e || !e.postData || !e.postData.contents) {
+      throw new Error("Invalid request: no POST body received.");
+    }
+
+    let data;
+    try {
+      data = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      throw new Error("Invalid request: malformed JSON body.");
+    }
+
+    if (!data.ign || !data.allianceName) {
+      throw new Error("Missing required fields: ign and allianceName are required.");
+    }
 
     if (!SPREADSHEET_ID || SPREADSHEET_ID.includes("YOUR_SPREADSHEET_ID_HERE")) {
       throw new Error("Spreadsheet ID is not configured. Update SPREADSHEET_ID in Code.gs.");
@@ -54,6 +67,7 @@ function doPost(e) {
 
 function sendToDiscord(data) {
   if (!DISCORD_WEBHOOK_URL || DISCORD_WEBHOOK_URL.includes("YOUR_DISCORD_WEBHOOK_URL_HERE")) {
+    Logger.log("Discord webhook not configured — skipping notification.");
     return;
   }
 
@@ -75,10 +89,19 @@ function sendToDiscord(data) {
   const options = {
     method: "post",
     contentType: "application/json",
-    payload: JSON.stringify(payload)
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
   };
   
-  UrlFetchApp.fetch(DISCORD_WEBHOOK_URL, options);
+  try {
+    const response = UrlFetchApp.fetch(DISCORD_WEBHOOK_URL, options);
+    const statusCode = response.getResponseCode();
+    if (statusCode < 200 || statusCode >= 300) {
+      Logger.log("Discord webhook returned HTTP " + statusCode + ": " + response.getContentText());
+    }
+  } catch (err) {
+    Logger.log("Discord notification failed (non-fatal): " + err.toString());
+  }
 }
 
 function doGet(e) {
