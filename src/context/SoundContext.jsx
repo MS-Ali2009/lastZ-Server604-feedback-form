@@ -18,14 +18,21 @@ export const SoundProvider = ({ children }) => {
     (soundName) => {
       if (isMuted) return;
       const soundSrc = soundMap[soundName];
-      if (!soundSrc) return;
+      if (!soundSrc) {
+        console.warn(`[SoundContext] Unknown sound: "${soundName}"`);
+        return;
+      }
 
       try {
         const audio = new Audio(soundSrc);
         audio.volume = 0.18;
-        audio.play().catch(() => {});
+        audio.play().catch((err) => {
+          if (err.name !== "NotAllowedError") {
+            console.warn(`[SoundContext] Failed to play "${soundName}":`, err.message);
+          }
+        });
       } catch (e) {
-        // Audio may be blocked until user interaction.
+        console.warn(`[SoundContext] Audio initialization failed for "${soundName}":`, e.message);
       }
     },
     [isMuted],

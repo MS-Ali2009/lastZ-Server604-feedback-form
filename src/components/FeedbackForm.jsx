@@ -49,16 +49,27 @@ const FeedbackForm = () => {
       );
 
       if (response.data.status === "success" || response.data.success === true) {
-      // if (response.data.status === "success") {
         setSubmitted(true);
         playSound("success");
         toast.success("Feedback Transmitted Successfully");
       } else {
-        throw new Error("Submission failed");
+        const serverMessage = response.data.message || "Unknown server error";
+        console.error("Submission rejected by server:", serverMessage);
+        throw new Error(serverMessage);
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      toast.error("Transmission Failed. Try again.");
+
+      let userMessage = "Transmission Failed. Try again.";
+      if (error.response) {
+        userMessage = `Server error (${error.response.status}). Try again later.`;
+      } else if (error.request) {
+        userMessage = "Network error — check your connection and try again.";
+      } else if (error.message && error.message !== "Unknown server error") {
+        userMessage = `Submission failed: ${error.message}`;
+      }
+
+      toast.error(userMessage);
     } finally {
       setIsSubmitting(false);
     }
