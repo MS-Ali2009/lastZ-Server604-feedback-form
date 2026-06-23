@@ -1,19 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { hexToRgb } from '../utils/color';
+import GradientOrb from './GradientOrb';
 
 const Background = () => {
   const { currentTheme, themeData } = useTheme();
   const canvasRef = useRef(null);
 
-  const themeRGB = themeData.primary.startsWith('#')
-    ? [
-        parseInt(themeData.primary.slice(1, 3), 16),
-        parseInt(themeData.primary.slice(3, 5), 16),
-        parseInt(themeData.primary.slice(5, 7), 16)
-      ]
-    : [124, 58, 237];
-
-  const [r, g, b] = themeRGB;
+  const [r, g, b] = hexToRgb(themeData.primary);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -92,18 +86,8 @@ const Background = () => {
       />
 
       {/* Gradient Orbs */}
-      <div style={{
-        position: 'absolute', top: '-10%', left: '-10%',
-        width: '40%', height: '40%',
-        background: `radial-gradient(circle, ${themeData.glow}, transparent 70%)`,
-        filter: 'blur(100px)',
-      }} />
-      <div style={{
-        position: 'absolute', bottom: '-10%', right: '-10%',
-        width: '40%', height: '40%',
-        background: `radial-gradient(circle, ${themeData.glow}, transparent 70%)`,
-        filter: 'blur(100px)',
-      }} />
+      <GradientOrb position="top-left" color={themeData.glow} />
+      <GradientOrb position="bottom-right" color={themeData.glow} />
 
       {/* Scanlines */}
       <div style={{

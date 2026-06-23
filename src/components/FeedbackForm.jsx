@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { useSound } from "../context/SoundContext";
+import { SelectField, InputField, TextareaField } from "./form";
 import SubmissionCounter from "./SubmissionCounter";
+import { fadeInUp, fadeInScale } from "../utils/animations";
 import toast from "react-hot-toast";
 import axios from "axios";
 
@@ -166,8 +168,7 @@ const FeedbackForm = () => {
     return (
       <motion.div
         className="max-w-2xl mx-auto glass-panel p-12 text-center"
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
+        {...fadeInScale()}
       >
         <div
           className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
@@ -199,9 +200,7 @@ const FeedbackForm = () => {
 
       <motion.div
         className="glass-panel p-8 md:p-12 relative overflow-hidden"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2, duration: 0.8 }}
+        {...fadeInUp(1.2)}
       >
         {/* Decorative corners — theme colored */}
         <div className="absolute top-0 right-0 w-24 h-24 rounded-tr-2xl pointer-events-none" style={{ borderTop: `2px solid ${themeData.primary}40`, borderRight: `2px solid ${themeData.primary}40` }} />
@@ -223,37 +222,25 @@ const FeedbackForm = () => {
                   {field.required && <span className="text-cyberRed">*</span>}
                 </label>
                 {field.type === "select" ? (
-                  <select
-                    {...register(field.name, { required: field.required })}
-                    className="input-glow w-full appearance-none bg-deepNavy/10"
-                    style={{ borderColor: themeData.primary }}
-                    onMouseEnter={() => playSound("hover")}
-                  >
-                    <option value="">Select Role</option>
-                    {field.options.map((opt) => (
-                      <option
-                        key={opt}
-                        value={opt}
-                        className="bg-deepNavy text-white"
-                      >
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectField
+                    name={field.name}
+                    options={field.options}
+                    register={register}
+                    required={field.required}
+                    error={errors[field.name]}
+                    placeholder="Select Role"
+                    errorMessage="Required Field"
+                  />
                 ) : (
-                  <input
+                  <InputField
+                    name={field.name}
                     type={field.type}
                     placeholder={field.placeholder}
-                    {...register(field.name, { required: field.required })}
-                    className={`input-glow w-full ${errors[field.name] ? "border-cyberRed/50 focus:border-theme-primary" : ""}`}
-                    style={{ borderColor: themeData.primary }}
-                    onMouseEnter={() => playSound("hover")}
+                    register={register}
+                    required={field.required}
+                    error={errors[field.name]}
+                    errorMessage="Required Field"
                   />
-                )}
-                {errors[field.name] && (
-                  <span className="text-[10px] text-cyberRed font-orbitron uppercase tracking-widest mt-1 block">
-                    Required Field
-                  </span>
                 )}
               </div>
             ))}
@@ -274,37 +261,23 @@ const FeedbackForm = () => {
                   </label>
                 </div>
                 {field.type === "select" ? (
-                  <select
-                    {...register(field.name, { required: field.required })}
-                    className="input-glow w-full"
-                    style={{ borderColor: themeData.primary }}
-                    onMouseEnter={() => playSound("hover")}
-                  >
-                    <option value="">Choose Option</option>
-                    {field.options.map((opt) => (
-                      <option
-                        key={opt}
-                        value={opt}
-                        className="bg-deepNavy text-white"
-                      >
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <textarea
-                    placeholder={field.placeholder}
-                    rows="3"
-                    {...register(field.name, { required: field.required })}
-                    className={`input-glow w-full resize-none ${errors[field.name] ? 'border-red-500/70' : ''}`}
-                    style={{ borderColor: errors[field.name] ? '#f43f5e' : themeData.primary }}
-                    onMouseEnter={() => playSound("hover")}
+                  <SelectField
+                    name={field.name}
+                    options={field.options}
+                    register={register}
+                    required={field.required}
+                    error={errors[field.name]}
+                    errorMessage="This information is critical"
                   />
-                )}
-                {errors[field.name] && (
-                  <span className="text-[10px] text-cyberRed font-orbitron uppercase tracking-widest mt-1 block">
-                    This information is critical
-                  </span>
+                ) : (
+                  <TextareaField
+                    name={field.name}
+                    placeholder={field.placeholder}
+                    register={register}
+                    required={field.required}
+                    error={errors[field.name]}
+                    errorMessage="This information is critical"
+                  />
                 )}
               </div>
             ))}

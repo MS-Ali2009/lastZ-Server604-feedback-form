@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Sun, Moon, Volume2, VolumeX, Terminal, Palette } from 'lucide-react';
 import { useTheme, themes } from '../context/ThemeContext';
 import { useSound } from '../context/SoundContext';
+import { slideInFromTop } from '../utils/animations';
 
 const Header = () => {
   const { currentTheme, setCurrentTheme, themeData } = useTheme();
@@ -16,9 +17,7 @@ const Header = () => {
   return (
     <motion.header
       className="fixed top-0 left-0 w-full md:sticky md:top-0 md:left-0 md:w-full md:z-50 z-50 px-6 py-4 flex items-center justify-between pointer-events-none backdrop-blur-xl border-b border-white/10"
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, delay: 0.5 }}
+      {...slideInFromTop(0.5)}
     >
       <div className="flex items-center gap-4 pointer-events-auto">
         <div className="w-12 h-12 rounded-xl overflow-hidden border-2" style={{ borderColor: themeData.primary, boxShadow: `0 0 20px ${themeData.glow}` }}>

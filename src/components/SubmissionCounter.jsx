@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Activity } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { fadeInUp } from '../utils/animations';
 
 const SubmissionCounter = () => {
   const { themeData } = useTheme();
@@ -20,9 +21,7 @@ const SubmissionCounter = () => {
   return (
     <motion.div
       className="flex items-center gap-4 px-6 py-3 bg-white/5 border border-white/10 rounded-xl backdrop-blur-md mb-8 mx-auto w-fit"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1, duration: 0.8 }}
+      {...fadeInUp(1)}
       style={{ borderColor: `${themeData.primary}33` }}
     >
       <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/5" style={{ color: themeData.primary, backgroundColor: `${themeData.primary}22` }}>
