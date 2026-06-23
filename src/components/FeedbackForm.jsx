@@ -13,11 +13,16 @@ import SubmissionCounter from "./SubmissionCounter";
 import toast from "react-hot-toast";
 import axios from "axios";
 
+const MAX_TEXT_LENGTH = 100;
+const MAX_TEXTAREA_LENGTH = 2000;
+const SUBMISSION_COOLDOWN_MS = 30000;
+
 const FeedbackForm = () => {
   const { themeData } = useTheme();
   const { playSound } = useSound();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lastSubmitTime, setLastSubmitTime] = useState(0);
 
   const {
     register,
@@ -33,7 +38,15 @@ const FeedbackForm = () => {
       return;
     }
 
+    const now = Date.now();
+    if (now - lastSubmitTime < SUBMISSION_COOLDOWN_MS) {
+      const secsLeft = Math.ceil((SUBMISSION_COOLDOWN_MS - (now - lastSubmitTime)) / 1000);
+      toast.error(`Please wait ${secsLeft}s before submitting again.`);
+      return;
+    }
+
     setIsSubmitting(true);
+    setLastSubmitTime(now);
     playSound("submit");
 
     // Send data to Google Apps Script
@@ -57,7 +70,6 @@ const FeedbackForm = () => {
         throw new Error("Submission failed");
       }
     } catch (error) {
-      console.error("Error submitting form:", error);
       toast.error("Transmission Failed. Try again.");
     } finally {
       setIsSubmitting(false);
@@ -71,6 +83,7 @@ const FeedbackForm = () => {
       type: "text",
       placeholder: "Enter Alliance [e.g. LZT]",
       required: true,
+      maxLength: MAX_TEXT_LENGTH,
     },
     {
       name: "ign",
@@ -78,12 +91,14 @@ const FeedbackForm = () => {
       type: "text",
       placeholder: "Enter your Game Name",
       required: true,
+      maxLength: MAX_TEXT_LENGTH,
     },
     {
       name: "powerLevel",
       label: "Power Level",
       type: "number",
       placeholder: "Current Power (Optional)",
+      maxLength: 15,
     },
     {
       name: "role",
@@ -98,6 +113,7 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Share your experience...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "affectedMost",
@@ -105,6 +121,7 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Be specific...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "communication",
@@ -112,6 +129,7 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Share your thoughts on server communication...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "improvements",
@@ -119,6 +137,7 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Your suggestions...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "unity",
@@ -126,6 +145,7 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Unity ideas...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "enjoyed",
@@ -133,6 +153,7 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Favorite moments...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "heard",
@@ -140,6 +161,7 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Share your thoughts...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "napRules",
@@ -147,18 +169,21 @@ const FeedbackForm = () => {
       type: "textarea",
       placeholder: "Share your opinion on the NAP rules...",
       required: true,
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "leadership",
       label: "Suggestions for leadership or server management?",
       type: "textarea",
       placeholder: "Your feedback...",
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
     {
       name: "finalMessage",
       label: "Final message to Server 604 leadership or president?",
       type: "textarea",
       placeholder: "Anything else to share...",
+      maxLength: MAX_TEXTAREA_LENGTH,
     },
   ];
 
@@ -244,7 +269,11 @@ const FeedbackForm = () => {
                   <input
                     type={field.type}
                     placeholder={field.placeholder}
-                    {...register(field.name, { required: field.required })}
+                    maxLength={field.maxLength}
+                    {...register(field.name, {
+                      required: field.required,
+                      maxLength: field.maxLength ? { value: field.maxLength, message: `Max ${field.maxLength} characters` } : undefined,
+                    })}
                     className={`input-glow w-full ${errors[field.name] ? "border-cyberRed/50 focus:border-theme-primary" : ""}`}
                     style={{ borderColor: themeData.primary }}
                     onMouseEnter={() => playSound("hover")}
@@ -295,7 +324,11 @@ const FeedbackForm = () => {
                   <textarea
                     placeholder={field.placeholder}
                     rows="3"
-                    {...register(field.name, { required: field.required })}
+                    maxLength={field.maxLength}
+                    {...register(field.name, {
+                      required: field.required,
+                      maxLength: field.maxLength ? { value: field.maxLength, message: `Max ${field.maxLength} characters` } : undefined,
+                    })}
                     className={`input-glow w-full resize-none ${errors[field.name] ? 'border-red-500/70' : ''}`}
                     style={{ borderColor: errors[field.name] ? '#f43f5e' : themeData.primary }}
                     onMouseEnter={() => playSound("hover")}
@@ -313,7 +346,7 @@ const FeedbackForm = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-white/5 mt-12">
             <div className="flex items-center gap-3 text-white/40 text-[10px] uppercase tracking-widest" style={{ fontFamily: "'Exo 2', sans-serif" }}>
               <Shield size={16} style={{ color: themeData.primary }} />
-              <span>Secure Encrypted Transmission</span>
+              <span>Transmitted via HTTPS</span>
             </div>
 
             <button
