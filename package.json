@@ -36,7 +36,7 @@
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^6.0.3",
     "vite": "^5.4.1",
-    "vitest": "^4.1.9"
+    "vitest": "^2.1.9"
   },
   "description": "A cinematic, futuristic one-page gaming feedback website built with React, Vite, Tailwind CSS, Framer Motion, GSAP, tsParticles, React Hook Form, Axios, and React Hot Toast.",
   "main": "tailwind.config.js",
